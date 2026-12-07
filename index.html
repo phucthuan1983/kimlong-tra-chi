@@ -56,7 +56,7 @@
     min-height:100vh;
   }
 
-  /* Màn hình đăng nhập 1 bước */
+  /* Màn hình mật khẩu chính duy nhất */
   #loginBox{
     min-height:100vh;
     display:flex;
@@ -243,10 +243,10 @@
 <div id="loginBox">
   <div class="login-card">
     <h2>Tra mã chỉ</h2>
-    <p>Kim Long · Việt Khoa — Nhập mật khẩu để mở</p>
+    <p>Kim Long · Việt Khoa — Nhập mật khẩu chính</p>
     <div class="pwd-wrap">
       <input id="pwdInput" type="password" inputmode="numeric" autocomplete="off"
-             placeholder="Nhập mật khẩu" autofocus
+             placeholder="Nhập mật khẩu chính" autofocus
              onkeydown="if(event.key==='Enter'){event.preventDefault();checkLogin();}">
       <button class="toggle-pwd" type="button" onclick="togglePwd()">Hiện</button>
     </div>
@@ -279,22 +279,22 @@
 <div class="toast" id="toast">Đã copy vị trí</div>
 
 <script>
-// Đổi mật khẩu tại dòng dưới đây:
-const MAT_KHAU = "888999";
+// Sửa mật khẩu chính tại đây khi cần:
+const PASSWORD_CHINH = "888999";
 
 function checkLogin() {
   const input = document.getElementById('pwdInput');
   const err = document.getElementById('loginErr');
   const val = (input.value || '').trim();
 
-  if (val === MAT_KHAU) {
+  if (val === PASSWORD_CHINH) {
     err.textContent = '';
     document.getElementById('loginBox').style.display = 'none';
     document.getElementById('mainApp').style.display = 'block';
     render();
     document.getElementById('q').focus();
   } else {
-    err.textContent = 'Mật khẩu không đúng!';
+    err.textContent = 'Mật khẩu chính không đúng!';
     input.focus();
     input.select();
   }
