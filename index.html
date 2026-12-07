@@ -56,7 +56,7 @@
     min-height:100vh;
   }
 
-  /* Màn hình đăng nhập 2 bước */
+  /* Màn hình đăng nhập 1 bước */
   #loginBox{
     min-height:100vh;
     display:flex;
@@ -66,24 +66,11 @@
   }
   .login-card{
     width:100%;
-    max-width:350px;
+    max-width:340px;
     background:var(--paper-raised);
     border:2px solid var(--ink);
     border-radius:8px;
     padding:24px 20px;
-  }
-  .step-tag{
-    display:inline-block;
-    font-size:11px;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    padding:3px 8px;
-    border-radius:4px;
-    background:var(--paper);
-    border:1px solid var(--line);
-    color:var(--teal);
-    margin-bottom:10px;
   }
   .login-card h2{
     margin:0 0 4px;
@@ -141,20 +128,6 @@
     color:#fff;
     cursor:pointer;
   }
-  .btn-back{
-    width:100%;
-    margin-top:8px;
-    padding:9px;
-    font-family:'Archivo',sans-serif;
-    font-size:12px;
-    font-weight:700;
-    border:1px solid var(--line);
-    border-radius:6px;
-    background:var(--paper);
-    color:var(--ink-soft);
-    cursor:pointer;
-    display:none;
-  }
   .login-err{
     margin-top:10px;
     min-height:18px;
@@ -163,7 +136,7 @@
     color:var(--rust);
   }
 
-  /* Giao diện tra cứu (ẩn mặc định) */
+  /* Giao diện tra cứu */
   #mainApp{ display:none; }
 
   .topbar{
@@ -269,17 +242,15 @@
 
 <div id="loginBox">
   <div class="login-card">
-    <div class="step-tag" id="stepTag">Bước 1/2 · Mật khẩu chính (Sếp)</div>
-    <h2 id="stepTitle">Tra mã chỉ</h2>
-    <p id="stepDesc">Kim Long · Việt Khoa — Nhập mật khẩu chính để tiếp tục</p>
+    <h2>Tra mã chỉ</h2>
+    <p>Kim Long · Việt Khoa — Nhập mật khẩu để mở</p>
     <div class="pwd-wrap">
       <input id="pwdInput" type="password" inputmode="numeric" autocomplete="off"
-             placeholder="Nhập mật khẩu chính" autofocus
+             placeholder="Nhập mật khẩu" autofocus
              onkeydown="if(event.key==='Enter'){event.preventDefault();checkLogin();}">
       <button class="toggle-pwd" type="button" onclick="togglePwd()">Hiện</button>
     </div>
-    <button class="btn-unlock" type="button" id="submitStepBtn" onclick="checkLogin()">Tiếp tục</button>
-    <button class="btn-back" type="button" id="backStepBtn" onclick="resetToStep1()">Quay lại bước 1</button>
+    <button class="btn-unlock" type="button" onclick="checkLogin()">Mở khóa</button>
     <div class="login-err" id="loginErr"></div>
   </div>
 </div>
@@ -308,74 +279,25 @@
 <div class="toast" id="toast">Đã copy vị trí</div>
 
 <script>
-const PASS_CHINH = "888999";
-const PASS_NHAN_VIEN = "123456";
-
-let loginStep = 1; // 1 = mật khẩu chính, 2 = mật khẩu nhân viên
-
-function applyStepUI() {
-  const input = document.getElementById('pwdInput');
-  const tag = document.getElementById('stepTag');
-  const desc = document.getElementById('stepDesc');
-  const btn = document.getElementById('submitStepBtn');
-  const backBtn = document.getElementById('backStepBtn');
-
-  input.value = '';
-  input.type = 'password';
-  document.querySelector('.toggle-pwd').textContent = 'Hiện';
-  document.getElementById('loginErr').textContent = '';
-
-  if (loginStep === 1) {
-    tag.textContent = 'Bước 1/2 · Mật khẩu chính (Sếp)';
-    desc.textContent = 'Kim Long · Việt Khoa — Nhập mật khẩu chính để tiếp tục';
-    input.placeholder = 'Nhập mật khẩu chính';
-    btn.textContent = 'Tiếp tục';
-    backBtn.style.display = 'none';
-  } else {
-    tag.textContent = 'Bước 2/2 · Mật khẩu nhân viên';
-    desc.textContent = 'Đã qua mật khẩu chính — Nhập mật khẩu nhân viên để mở';
-    input.placeholder = 'Nhập mật khẩu nhân viên';
-    btn.textContent = 'Mở khóa';
-    backBtn.style.display = 'block';
-  }
-  input.focus();
-}
+// Đổi mật khẩu tại dòng dưới đây:
+const MAT_KHAU = "888999";
 
 function checkLogin() {
   const input = document.getElementById('pwdInput');
   const err = document.getElementById('loginErr');
   const val = (input.value || '').trim();
 
-  if (loginStep === 1) {
-    if (val === PASS_CHINH) {
-      loginStep = 2;
-      applyStepUI();
-    } else {
-      err.textContent = 'Mật khẩu chính không đúng!';
-      input.focus();
-      input.select();
-    }
-    return;
+  if (val === MAT_KHAU) {
+    err.textContent = '';
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    render();
+    document.getElementById('q').focus();
+  } else {
+    err.textContent = 'Mật khẩu không đúng!';
+    input.focus();
+    input.select();
   }
-
-  if (loginStep === 2) {
-    if (val === PASS_NHAN_VIEN) {
-      err.textContent = '';
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('mainApp').style.display = 'block';
-      render();
-      document.getElementById('q').focus();
-    } else {
-      err.textContent = 'Mật khẩu nhân viên không đúng!';
-      input.focus();
-      input.select();
-    }
-  }
-}
-
-function resetToStep1() {
-  loginStep = 1;
-  applyStepUI();
 }
 
 function togglePwd() {
@@ -392,11 +314,15 @@ function togglePwd() {
 }
 
 function lockPage() {
+  const input = document.getElementById('pwdInput');
   document.getElementById('q').value = '';
+  input.value = '';
+  input.type = 'password';
+  document.querySelector('.toggle-pwd').textContent = 'Hiện';
+  document.getElementById('loginErr').textContent = '';
   document.getElementById('mainApp').style.display = 'none';
   document.getElementById('loginBox').style.display = 'flex';
-  loginStep = 1;
-  applyStepUI();
+  input.focus();
 }
 
 // Dữ liệu trích xuất từ LIST_CHI.xlsm — sheet SEARCH, dòng 13-39
