@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tra mã chỉ — Kim Long</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2A2420;
+    --ink-soft:#6B6155;
+    --paper:#EFE6D6;
+    --paper-raised:#F7F1E5;
+    --line:#D8CBB2;
+    --teal:#1F6F6B;
+    --mustard:#B9800F;
+    --rust:#AA3A2E;
+    --slate:#3E5C76;
+    --focus:#1F6F6B;
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --ink:#F1EAD9;
+      --ink-soft:#B9AD98;
+      --paper:#211D19;
+      --paper-raised:#2A2521;
+      --line:#3D362E;
+      --teal:#4FA9A3;
+      --mustard:#E0A63A;
+      --rust:#E06A57;
+      --slate:#7C9BC0;
+      --focus:#4FA9A3;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink:#F1EAD9;
+    --ink-soft:#B9AD98;
+    --paper:#211D19;
+    --paper-raised:#2A2521;
+    --line:#3D362E;
+    --teal:#4FA9A3;
+    --mustard:#E0A63A;
+    --rust:#E06A57;
+    --slate:#7C9BC0;
+    --focus:#4FA9A3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Archivo',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  /* Màn hình đăng nhập 2 bước */
+  #loginBox{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .login-card{
+    width:100%;
+    max-width:350px;
+    background:var(--paper-raised);
+    border:2px solid var(--ink);
+    border-radius:8px;
+    padding:24px 20px;
+  }
+  .step-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:3px 8px;
+    border-radius:4px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    color:var(--teal);
+    margin-bottom:10px;
+  }
+  .login-card h2{
+    margin:0 0 4px;
+    font-size:17px;
+    font-weight:800;
+    text-transform:uppercase;
+  }
+  .login-card p{
+    margin:0 0 16px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .pwd-wrap{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  #pwdInput{
+    flex:1;
+    min-width:0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    font-weight:700;
+    padding:12px 14px;
+    border:2px solid var(--ink);
+    border-radius:6px;
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+  }
+  #pwdInput:focus{
+    border-color:var(--focus);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
+  }
+  .toggle-pwd{
+    padding:0 12px;
+    border:2px solid var(--ink);
+    border-radius:6px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Archivo',sans-serif;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-unlock{
+    width:100%;
+    padding:12px;
+    font-family:'Archivo',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    border:none;
+    border-radius:6px;
+    background:var(--teal);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn-back{
+    width:100%;
+    margin-top:8px;
+    padding:9px;
+    font-family:'Archivo',sans-serif;
+    font-size:12px;
+    font-weight:700;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper);
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:none;
+  }
+  .login-err{
+    margin-top:10px;
+    min-height:18px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--rust);
+  }
+
+  /* Giao diện tra cứu (ẩn mặc định) */
+  #mainApp{ display:none; }
+
+  .topbar{
+    position:sticky; top:0; z-index:10;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+    padding:14px 16px 12px;
+  }
+  .brand{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .brand h1{
+    font-size:15px; font-weight:800; letter-spacing:0.02em;
+    margin:0; text-transform:uppercase;
+  }
+  .brand-right{
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand span{
+    font-size:11px; color:var(--ink-soft); font-weight:500;
+  }
+  .btn-lock{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:'Archivo',sans-serif;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .search-wrap{ position:relative; }
+  #q{
+    width:100%;
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    font-weight:700;
+    padding:14px 44px 14px 14px;
+    border:2px solid var(--ink);
+    border-radius:6px;
+    background:var(--paper-raised);
+    color:var(--ink);
+    outline:none;
+  }
+  #q:focus{ border-color:var(--focus); box-shadow:0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent); }
+  #q::placeholder{ color:var(--ink-soft); font-weight:500; }
+  .clear-btn{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:var(--ink-soft);
+    font-size:22px; line-height:1; padding:6px; cursor:pointer; display:none;
+  }
+  .clear-btn.show{ display:block; }
+  .status{
+    padding:10px 16px 4px; font-size:12px; color:var(--ink-soft);
+    min-height:18px;
+  }
+  main{ padding:4px 16px 40px; max-width:640px; margin:0 auto; }
+  .empty{
+    text-align:center; padding:60px 20px; color:var(--ink-soft);
+  }
+  .empty b{ display:block; font-size:16px; color:var(--ink); margin-bottom:6px; }
+  .result{
+    display:flex; align-items:stretch;
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-left:5px solid var(--bar,var(--teal));
+    border-radius:4px;
+    margin-bottom:8px;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .result-main{ flex:1; padding:10px 12px; min-width:0; }
+  .result-day{
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em;
+    color:var(--bar,var(--teal));
+  }
+  .result-code{
+    font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700;
+    margin-top:2px; word-break:break-all;
+  }
+  .result-code mark{
+    background:var(--mustard); color:var(--ink); padding:0 1px; border-radius:2px;
+  }
+  .result-loc{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px 14px; border-left:1px dashed var(--line);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .result-loc .n{ font-size:20px; font-weight:700; }
+  .result-loc .lbl{ font-size:9px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper);
+    padding:10px 18px; border-radius:6px; font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="loginBox">
+  <div class="login-card">
+    <div class="step-tag" id="stepTag">Bước 1/2 · Mật khẩu chính (Sếp)</div>
+    <h2 id="stepTitle">Tra mã chỉ</h2>
+    <p id="stepDesc">Kim Long · Việt Khoa — Nhập mật khẩu chính để tiếp tục</p>
+    <div class="pwd-wrap">
+      <input id="pwdInput" type="password" inputmode="numeric" autocomplete="off"
+             placeholder="Nhập mật khẩu chính" autofocus
+             onkeydown="if(event.key==='Enter'){event.preventDefault();checkLogin();}">
+      <button class="toggle-pwd" type="button" onclick="togglePwd()">Hiện</button>
+    </div>
+    <button class="btn-unlock" type="button" id="submitStepBtn" onclick="checkLogin()">Tiếp tục</button>
+    <button class="btn-back" type="button" id="backStepBtn" onclick="resetToStep1()">Quay lại bước 1</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="mainApp">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Tra mã chỉ</h1>
+      <div class="brand-right">
+        <span>Kim Long · Việt Khoa</span>
+        <button class="btn-lock" type="button" onclick="lockPage()">Khóa lại</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="q" type="text" inputmode="search" autocomplete="off" autocapitalize="characters"
+             placeholder="Nhập mã chỉ, vd: D337">
+      <button class="clear-btn" id="clearBtn" aria-label="Xóa">×</button>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <main id="results"></main>
+</div>
+
+<div class="toast" id="toast">Đã copy vị trí</div>
+
+<script>
+const PASS_CHINH = "888999";
+const PASS_NHAN_VIEN = "123456";
+
+let loginStep = 1; // 1 = mật khẩu chính, 2 = mật khẩu nhân viên
+
+function applyStepUI() {
+  const input = document.getElementById('pwdInput');
+  const tag = document.getElementById('stepTag');
+  const desc = document.getElementById('stepDesc');
+  const btn = document.getElementById('submitStepBtn');
+  const backBtn = document.getElementById('backStepBtn');
+
+  input.value = '';
+  input.type = 'password';
+  document.querySelector('.toggle-pwd').textContent = 'Hiện';
+  document.getElementById('loginErr').textContent = '';
+
+  if (loginStep === 1) {
+    tag.textContent = 'Bước 1/2 · Mật khẩu chính (Sếp)';
+    desc.textContent = 'Kim Long · Việt Khoa — Nhập mật khẩu chính để tiếp tục';
+    input.placeholder = 'Nhập mật khẩu chính';
+    btn.textContent = 'Tiếp tục';
+    backBtn.style.display = 'none';
+  } else {
+    tag.textContent = 'Bước 2/2 · Mật khẩu nhân viên';
+    desc.textContent = 'Đã qua mật khẩu chính — Nhập mật khẩu nhân viên để mở';
+    input.placeholder = 'Nhập mật khẩu nhân viên';
+    btn.textContent = 'Mở khóa';
+    backBtn.style.display = 'block';
+  }
+  input.focus();
+}
+
+function checkLogin() {
+  const input = document.getElementById('pwdInput');
+  const err = document.getElementById('loginErr');
+  const val = (input.value || '').trim();
+
+  if (loginStep === 1) {
+    if (val === PASS_CHINH) {
+      loginStep = 2;
+      applyStepUI();
+    } else {
+      err.textContent = 'Mật khẩu chính không đúng!';
+      input.focus();
+      input.select();
+    }
+    return;
+  }
+
+  if (loginStep === 2) {
+    if (val === PASS_NHAN_VIEN) {
+      err.textContent = '';
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      render();
+      document.getElementById('q').focus();
+    } else {
+      err.textContent = 'Mật khẩu nhân viên không đúng!';
+      input.focus();
+      input.select();
+    }
+  }
+}
+
+function resetToStep1() {
+  loginStep = 1;
+  applyStepUI();
+}
+
+function togglePwd() {
+  const input = document.getElementById('pwdInput');
+  const btn = document.querySelector('.toggle-pwd');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = 'Ẩn';
+  } else {
+    input.type = 'password';
+    btn.textContent = 'Hiện';
+  }
+  input.focus();
+}
+
+function lockPage() {
+  document.getElementById('q').value = '';
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'flex';
+  loginStep = 1;
+  applyStepUI();
+}
+
+// Dữ liệu trích xuất từ LIST_CHI.xlsm — sheet SEARCH, dòng 13-39
+const DATA = [
+  {day:"DÃY MÁY 7", stt:9, codes:["Y2469","T3077","Y2291","Y3022","Y2300","Y3660","Y3624","Y2458","Y3593","T420","Y3410","Y3624","Y3012","Y2414","Y3051","Y3370","Y2173"]},
+  {day:"DÃY MÁY 7", stt:8, codes:["Y3601","Y3341","Y3586","Y2885","Y2814","Y2845","Y2760","T420","Y2459","D161"]},
+  {day:"DÃY MÁY 7", stt:7, codes:["Y3075","Y2789","Y2803","Y2745","Y3294","D40085","D50087","Y2796","Y2633"]},
+  {day:"DÃY MÁY 7", stt:6, codes:["Y2751","Y3336","T2142","Y3406","Y2916","Y2943","D900","Y3346"]},
+  {day:"DÃY MÁY 7", stt:5, codes:["Y2678","Y2864","Y3346","Y2760","Y3397","Y2864","Y2606","Y2343","Y2634","Y3404","Y2816","Y3667","Y2845"]},
+  {day:"DÃY MÁY 7", stt:4, codes:["Y2373","Y2346","MRT1255","Y2375","Y2634","Y2376","Y2414","Y2370","Y2425"]},
+  {day:"DÃY MÁY 7", stt:3, codes:["T2142","T415","G803","Y3663","Y2184","Y2430","Y3667","Y3647"]},
+  {day:"DÃY MÁY 7", stt:2, codes:["Y2469","Y3077","Y2291","Y3022","Y2300","Y3660","Y3624","Y2458","Y3593","T420","Y3410","Y3624","Y3012","Y2414","Y3051","Y3370","Y2173"]},
+  {day:"DÃY MÁY 7", stt:1, codes:["Y3464","Y3586","Y3419","Y3687","Y2934","Y3423","Y2943","Y3022","Y3013","Y3647"]},
+  {day:"DÃY MÁY 6", stt:15, codes:["Y2791","Y2784","Y2820","Y2825","Y2791","Y2818","Y2811","Y2927"]},
+  {day:"DÃY MÁY 6", stt:14, codes:["Y2285","Y2886","Y2752","Y2874","Y2832"]},
+  {day:"DÃY MÁY 6", stt:13, codes:["Y2906","Y2345","Y2346","Y3226","Y2318","Y2307"]},
+  {day:"DÃY MÁY 6", stt:12, codes:["Y2814","Y2874","Y2927","Y2642","Y3014","Y2922","D40178","Y2883","Y2916"]},
+  {day:"DÃY MÁY 6", stt:11, codes:["Y2296","Y2291","Y3422","Y3801","Y3586","Y3822","Y2927","Y3824","Y3740","Y3735","Y3741"]},
+  {day:"DÃY MÁY 6", stt:10, codes:["Y3415","G838","Y2296","Y2291","Y2234","Y2313","Y2314","Y2621","Y2306","Y2347","Y2278"]},
+  {day:"DÃY MÁY 6", stt:9, codes:["Y3012","Y2458","Y2920","Y3584","G778","Y3164","Y3195","902BJW","Y3278","Y3558"]},
+  {day:"DÃY MÁY 6", stt:8, codes:["Y2351","Y2630","Y2533","Y2201","Y2222","Y2255","Y2632","Y2629","Y2220","Y3816"]},
+  {day:"DÃY MÁY 6", stt:7, codes:["Y3137","Y3022","Y3412","Y2462","Y3334","Y2427","Y2454","Y2296","Y2820"]},
+  {day:"DÃY MÁY 6", stt:6, codes:["Y2690","Y2648","Y2875","Y2349","Y3346","Y2982"]},
+  {day:"DÃY MÁY 6", stt:5, codes:["Y2291","Y3199","Y3511","Y3104","Y2414","Y2448","Y2409","Y2991","Y3039"]},
+  {day:"DÃY MÁY 6", stt:4, codes:["Y3472","Y3576","Y3366","Y3582","Y3561","Y3657","Y3635","Y3591","Y3276","Y3659","Y3303","Y3459"]},
+  {day:"DÃY MÁY 6", stt:3, codes:["M338","Y3251","Y3437","Y3583","Y2871","Y3707","Y3397","Y2745","Y3672"]},
+  {day:"DÃY MÁY 6", stt:2, codes:["Y3704","Y3338","Y2860","Y3206","Y3432","Y3704","Y3400"]},
+  {day:"DÃY MÁY 6", stt:1, codes:["Y3336","Y3404","Y2990","Y3468","Y3612","Y3450","Y3022","Y3334","Y3429","Y3551","Y3375","Y3008","Y3256","902BJW"]},
+  {day:"DÃY CỬA", stt:1, codes:["G800","G805","Y3333"]},
+  {day:"DÃY THANG", stt:1, codes:["D50029","D40211","Y2921","Y3415","Y3340","MRT2142","MRT2145","Y2927","D90001","Y3668","D50043","Y3346","D70051","Y3561","D793","Y2943"]}
+];
+
+const BAR_BY_DAY = {
+  "DÃY MÁY 7": "var(--teal)",
+  "DÃY MÁY 6": "var(--mustard)",
+  "DÃY CỬA":   "var(--rust)",
+  "DÃY THANG": "var(--slate)"
+};
+
+// build flat index: {day, stt, code}
+const INDEX = [];
+DATA.forEach(row => row.codes.forEach(code => INDEX.push({day:row.day, stt:row.stt, code})));
+
+const qEl = document.getElementById('q');
+const resultsEl = document.getElementById('results');
+const statusEl = document.getElementById('status');
+const clearBtn = document.getElementById('clearBtn');
+const toastEl = document.getElementById('toast');
+
+function norm(s){ return (s||'').toString().toUpperCase(); }
+
+function highlight(code, needle){
+  const idx = norm(code).indexOf(needle);
+  if(idx === -1) return code;
+  return code.slice(0,idx) + '<mark>' + code.slice(idx, idx+needle.length) + '</mark>' + code.slice(idx+needle.length);
+}
+
+function render(){
+  const raw = qEl.value.trim();
+  clearBtn.classList.toggle('show', raw.length > 0);
+  const needle = norm(raw);
+
+  if(needle.length < 2){
+    statusEl.textContent = '';
+    resultsEl.innerHTML = '<div class="empty"><b>Nhập ít nhất 2 ký tự</b>Gõ mã chỉ để tìm dãy và ô chứa nó.</div>';
+    return;
+  }
+
+  const matches = INDEX.filter(item => norm(item.code).includes(needle));
+
+  if(matches.length === 0){
+    statusEl.textContent = '0 kết quả';
+    resultsEl.innerHTML = '<div class="empty"><b>Không tìm thấy</b>Không có mã chỉ nào khớp với "' + raw + '".</div>';
+    return;
+  }
+
+  statusEl.textContent = matches.length + ' kết quả';
+  resultsEl.innerHTML = matches.map(m => {
+    const bar = BAR_BY_DAY[m.day] || 'var(--teal)';
+    return `<div class="result" style="--bar:${bar}" data-day="${m.day}" data-stt="${m.stt}">
+      <div class="result-main">
+        <div class="result-day">${m.day}</div>
+        <div class="result-code">${highlight(m.code, needle)}</div>
+      </div>
+      <div class="result-loc">
+        <div class="n">${m.stt}</div>
+        <div class="lbl">Ô/STT</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+resultsEl.addEventListener('click', (e) => {
+  const el = e.target.closest('.result');
+  if(!el) return;
+  const text = `${el.dataset.day} — Ô ${el.dataset.stt}`;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).catch(()=>{});
+  }
+  toastEl.textContent = 'Đã copy: ' + text;
+  toastEl.classList.add('show');
+  setTimeout(()=>toastEl.classList.remove('show'), 1400);
+});
+
+clearBtn.addEventListener('click', () => {
+  qEl.value = '';
+  qEl.focus();
+  render();
+});
+
+qEl.addEventListener('input', render);
+</script>
+
+</body>
+</html>
