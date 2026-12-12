@@ -56,84 +56,107 @@
     min-height:100vh;
   }
 
-  /* Màn hình mật khẩu chính duy nhất */
-  #loginBox{
+  /* Màn hình Nguyên tắc đầu trang */
+  #welcomeBox{
     min-height:100vh;
     display:flex;
     align-items:center;
     justify-content:center;
     padding:20px;
   }
-  .login-card{
+  .rules-card{
     width:100%;
-    max-width:340px;
+    max-width:440px;
     background:var(--paper-raised);
     border:2px solid var(--ink);
-    border-radius:8px;
-    padding:24px 20px;
+    border-radius:10px;
+    padding:24px 20px 22px;
+    box-shadow:4px 4px 0 var(--ink);
   }
-  .login-card h2{
-    margin:0 0 4px;
-    font-size:17px;
+  .rules-header{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:16px;
+  }
+  .rules-header h2{
+    margin:0;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    color:var(--teal);
+  }
+  .rules-subtitle{
+    display:inline-block;
+    margin-top:8px;
+    font-size:12px;
     font-weight:800;
     text-transform:uppercase;
+    letter-spacing:0.05em;
+    background:var(--ink);
+    color:var(--paper);
+    padding:3px 9px;
+    border-radius:4px;
   }
-  .login-card p{
-    margin:0 0 16px;
-    font-size:12px;
-    color:var(--ink-soft);
-  }
-  .pwd-wrap{
+  .rules-list{
+    list-style:none;
+    padding:0;
+    margin:0 0 20px;
     display:flex;
-    gap:8px;
-    margin-bottom:12px;
+    flex-direction:column;
+    gap:10px;
   }
-  #pwdInput{
-    flex:1;
-    min-width:0;
+  .rule-item{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    font-size:13.5px;
+    line-height:1.45;
+  }
+  .rule-num{
+    flex-shrink:0;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:var(--teal);
+    color:#fff;
     font-family:'JetBrains Mono',monospace;
-    font-size:18px;
-    font-weight:700;
-    padding:12px 14px;
-    border:2px solid var(--ink);
-    border-radius:6px;
-    background:var(--paper);
-    color:var(--ink);
-    outline:none;
-  }
-  #pwdInput:focus{
-    border-color:var(--focus);
-    box-shadow:0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
-  }
-  .toggle-pwd{
-    padding:0 12px;
-    border:2px solid var(--ink);
-    border-radius:6px;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'Archivo',sans-serif;
     font-size:12px;
     font-weight:700;
-    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:1px;
   }
-  .btn-unlock{
-    width:100%;
-    padding:12px;
-    font-family:'Archivo',sans-serif;
-    font-size:14px;
+  .rule-item:nth-child(2) .rule-num{ background:var(--mustard); }
+  .rule-item:nth-child(3) .rule-num{ background:var(--slate); }
+  .rule-item:nth-child(4) .rule-num{ background:var(--rust); }
+
+  .rule-text strong{
+    color:var(--ink);
     font-weight:700;
-    border:none;
+  }
+  .btn-start{
+    width:100%;
+    padding:14px;
+    font-family:'Archivo',sans-serif;
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    border:2px solid var(--ink);
     border-radius:6px;
     background:var(--teal);
     color:#fff;
     cursor:pointer;
+    transition:transform .1s;
   }
-  .login-err{
-    margin-top:10px;
-    min-height:18px;
-    font-size:12px;
-    font-weight:700;
-    color:var(--rust);
+  .btn-start:active{
+    transform:translateY(1px);
   }
 
   /* Giao diện tra cứu */
@@ -146,7 +169,7 @@
     padding:14px 16px 12px;
   }
   .brand{
-    display:flex; align-items:baseline; justify-content:space-between;
+    display:flex; align-items:center; justify-content:space-between;
     margin-bottom:10px;
   }
   .brand h1{
@@ -154,19 +177,19 @@
     margin:0; text-transform:uppercase;
   }
   .brand-right{
-    display:flex; align-items:center; gap:10px;
+    display:flex; align-items:center; gap:8px;
   }
   .brand span{
-    font-size:11px; color:var(--ink-soft); font-weight:500;
+    font-size:11px; color:var(--ink-soft); font-weight:600;
   }
-  .btn-lock{
+  .btn-rules{
     background:var(--paper-raised);
-    border:1px solid var(--line);
+    border:1px solid var(--ink);
     color:var(--ink);
     font-family:'Archivo',sans-serif;
     font-size:11px;
     font-weight:700;
-    padding:3px 8px;
+    padding:4px 9px;
     border-radius:4px;
     cursor:pointer;
   }
@@ -194,6 +217,7 @@
   .status{
     padding:10px 16px 4px; font-size:12px; color:var(--ink-soft);
     min-height:18px;
+    max-width:640px; margin:0 auto;
   }
   main{ padding:4px 16px 40px; max-width:640px; margin:0 auto; }
   .empty{
@@ -240,18 +264,41 @@
 </head>
 <body>
 
-<div id="loginBox">
-  <div class="login-card">
-    <h2>Tra mã chỉ</h2>
-    <p>Kim Long — Nhập mật khẩu chính</p>
-    <div class="pwd-wrap">
-      <input id="pwdInput" type="password" inputmode="numeric" autocomplete="off"
-             placeholder="Nhập mật khẩu chính" autofocus
-             onkeydown="if(event.key==='Enter'){event.preventDefault();checkLogin();}">
-      <button class="toggle-pwd" type="button" onclick="togglePwd()">Hiện</button>
+<div id="welcomeBox">
+  <div class="rules-card">
+    <div class="rules-header">
+      <h2>KIM LONG — TRA MÃ CHỈ</h2>
+      <span class="rules-subtitle">Nguyên tắc sử dụng</span>
     </div>
-    <button class="btn-unlock" type="button" onclick="checkLogin()">Mở khóa</button>
-    <div class="login-err" id="loginErr"></div>
+
+    <ul class="rules-list">
+      <li class="rule-item">
+        <span class="rule-num">1</span>
+        <div class="rule-text">
+          Lấy chỉ ở đâu, sau khi hoàn thành đơn hàng, chỉ còn dư <strong>mang để lại đúng vị trí</strong>; nếu hết, báo <strong>Hạnh, Khoa, Thuần</strong>.
+        </div>
+      </li>
+      <li class="rule-item">
+        <span class="rule-num">2</span>
+        <div class="rule-text">
+          Chỉ tìm thấy mã nhưng trong thùng không có, <strong>báo lại để điều chỉnh</strong> hoặc tra lại ai đã sử dụng không bỏ lại đúng vị trí.
+        </div>
+      </li>
+      <li class="rule-item">
+        <span class="rule-num">3</span>
+        <div class="rule-text">
+          Chỉ nhập mới báo lại <strong>Thuần</strong> cập nhật.
+        </div>
+      </li>
+      <li class="rule-item">
+        <span class="rule-num">4</span>
+        <div class="rule-text">
+          Link/app có vấn đề báo lại cho <strong>Thuần</strong>.
+        </div>
+      </li>
+    </ul>
+
+    <button class="btn-start" type="button" onclick="enterApp()">Đã hiểu — Bắt đầu tra cứu</button>
   </div>
 </div>
 
@@ -260,8 +307,8 @@
     <div class="brand">
       <h1>Tra mã chỉ</h1>
       <div class="brand-right">
-        <span>Kim Long </span>
-        <button class="btn-lock" type="button" onclick="lockPage()">Khóa lại</button>
+        <span>Kim Long</span>
+        <button class="btn-rules" type="button" onclick="showRules()">Nguyên tắc</button>
       </div>
     </div>
     <div class="search-wrap">
@@ -279,50 +326,16 @@
 <div class="toast" id="toast">Đã copy vị trí</div>
 
 <script>
-// Đổi mật khẩu chính tại đây khi cần:
-const PASSWORD_CHINH = "888999";
-
-function checkLogin() {
-  const input = document.getElementById('pwdInput');
-  const err = document.getElementById('loginErr');
-  const val = (input.value || '').trim();
-
-  if (val === PASSWORD_CHINH) {
-    err.textContent = '';
-    document.getElementById('loginBox').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'block';
-    render();
-    document.getElementById('q').focus();
-  } else {
-    err.textContent = 'Mật khẩu chính không đúng!';
-    input.focus();
-    input.select();
-  }
+function enterApp() {
+  document.getElementById('welcomeBox').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  render();
+  document.getElementById('q').focus();
 }
 
-function togglePwd() {
-  const input = document.getElementById('pwdInput');
-  const btn = document.querySelector('.toggle-pwd');
-  if (input.type === 'password') {
-    input.type = 'text';
-    btn.textContent = 'Ẩn';
-  } else {
-    input.type = 'password';
-    btn.textContent = 'Hiện';
-  }
-  input.focus();
-}
-
-function lockPage() {
-  const input = document.getElementById('pwdInput');
-  document.getElementById('q').value = '';
-  input.value = '';
-  input.type = 'password';
-  document.querySelector('.toggle-pwd').textContent = 'Hiện';
-  document.getElementById('loginErr').textContent = '';
+function showRules() {
   document.getElementById('mainApp').style.display = 'none';
-  document.getElementById('loginBox').style.display = 'flex';
-  input.focus();
+  document.getElementById('welcomeBox').style.display = 'flex';
 }
 
 // Dữ liệu trích xuất từ LIST_CHI.xlsm — sheet SEARCH, dòng 13-39
