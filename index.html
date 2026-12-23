@@ -177,12 +177,13 @@
     margin:0; text-transform:uppercase;
   }
   .brand-right{
-    display:flex; align-items:center; gap:8px;
+    display:flex; align-items:center; gap:6px;
   }
   .brand span{
     font-size:11px; color:var(--ink-soft); font-weight:600;
+    margin-right:2px;
   }
-  .btn-rules{
+  .btn-rules, .btn-update{
     background:var(--paper-raised);
     border:1px solid var(--ink);
     color:var(--ink);
@@ -192,6 +193,11 @@
     padding:4px 9px;
     border-radius:4px;
     cursor:pointer;
+  }
+  .btn-update{
+    background:var(--teal);
+    color:#fff;
+    border-color:var(--ink);
   }
   .search-wrap{ position:relative; }
   #q{
@@ -253,11 +259,110 @@
   }
   .result-loc .n{ font-size:20px; font-weight:700; }
   .result-loc .lbl{ font-size:9px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+
+  /* Modal mật khẩu & bảng Update */
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:50;
+    background:rgba(0,0,0,0.55);
+    display:none; align-items:center; justify-content:center;
+    padding:16px;
+  }
+  .modal-backdrop.show{ display:flex; }
+  .modal-card{
+    width:100%; max-width:460px; max-height:90vh; overflow-y:auto;
+    background:var(--paper-raised);
+    border:2px solid var(--ink);
+    border-radius:10px;
+    padding:18px 18px 20px;
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px; margin-bottom:14px;
+  }
+  .modal-head h3{
+    margin:0; font-size:16px; font-weight:800; text-transform:uppercase;
+    color:var(--teal);
+  }
+  .btn-close{
+    background:none; border:none; font-size:24px; line-height:1;
+    color:var(--ink); cursor:pointer; padding:0 4px;
+  }
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block; font-size:12px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.03em;
+    margin-bottom:5px; color:var(--ink-soft);
+  }
+  .field input, .field textarea{
+    width:100%;
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px; font-weight:700;
+    padding:10px 12px;
+    border:2px solid var(--ink);
+    border-radius:6px;
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+  }
+  .field input:focus, .field textarea:focus{ border-color:var(--focus); }
+  .field textarea{ min-height:70px; resize:vertical; }
+  .field-hint{
+    font-size:11px; color:var(--ink-soft); margin-top:4px; line-height:1.35;
+  }
+  .err-msg{
+    color:var(--rust); font-size:13px; font-weight:700;
+    margin:-4px 0 10px; min-height:18px;
+  }
+  .btn-row{
+    display:flex; gap:8px; margin-top:8px;
+  }
+  .btn-primary{
+    flex:1; padding:12px;
+    font-family:'Archivo',sans-serif; font-size:14px; font-weight:800;
+    text-transform:uppercase; letter-spacing:0.02em;
+    border:2px solid var(--ink); border-radius:6px;
+    background:var(--teal); color:#fff; cursor:pointer;
+  }
+  .btn-secondary{
+    padding:12px 14px;
+    font-family:'Archivo',sans-serif; font-size:13px; font-weight:700;
+    border:2px solid var(--ink); border-radius:6px;
+    background:var(--paper); color:var(--ink); cursor:pointer;
+  }
+  .update-table-wrap{
+    margin-top:16px;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+  }
+  .update-table-wrap h4{
+    margin:0 0 8px; font-size:12px; text-transform:uppercase;
+    color:var(--ink-soft); letter-spacing:0.03em;
+  }
+  .mini-table{
+    width:100%; border-collapse:collapse; font-size:12px;
+    background:var(--paper); border:1px solid var(--line);
+  }
+  .mini-table th, .mini-table td{
+    border:1px solid var(--line); padding:6px 8px; text-align:left;
+    vertical-align:top;
+  }
+  .mini-table th{
+    font-size:11px; text-transform:uppercase; color:var(--ink-soft);
+    background:var(--paper-raised);
+  }
+  .mini-table .code-col{
+    font-family:'JetBrains Mono',monospace; font-weight:700;
+    word-break:break-word;
+  }
+
   .toast{
     position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px);
     background:var(--ink); color:var(--paper);
     padding:10px 18px; border-radius:6px; font-size:13px; font-weight:600;
     opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    z-index:100;
   }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
@@ -308,6 +413,7 @@
       <h1>Tra mã chỉ</h1>
       <div class="brand-right">
         <span>Kim Long</span>
+        <button class="btn-update" type="button" onclick="openPasswordModal()">Update</button>
         <button class="btn-rules" type="button" onclick="showRules()">Nguyên tắc</button>
       </div>
     </div>
@@ -323,9 +429,70 @@
   <main id="results"></main>
 </div>
 
+<!-- Modal nhập mật khẩu -->
+<div class="modal-backdrop" id="pwModal">
+  <div class="modal-card" style="max-width:340px;">
+    <div class="modal-head">
+      <h3>Nhập mật khẩu</h3>
+      <button class="btn-close" type="button" onclick="closePasswordModal()">×</button>
+    </div>
+    <div class="field">
+      <label for="pwInput">Mật khẩu cập nhật</label>
+      <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••" autocomplete="off">
+    </div>
+    <div class="err-msg" id="pwError"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" type="button" onclick="closePasswordModal()">Hủy</button>
+      <button class="btn-primary" type="button" onclick="checkPassword()">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal bảng Update thêm dữ liệu -->
+<div class="modal-backdrop" id="updateModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Cập nhật mã chỉ</h3>
+      <button class="btn-close" type="button" onclick="closeUpdateModal()">×</button>
+    </div>
+
+    <div class="field">
+      <label for="updDay">Dãy</label>
+      <input id="updDay" type="text" list="daySuggestions" placeholder="VD: DÃY MÁY 7" autocapitalize="characters">
+      <datalist id="daySuggestions"></datalist>
+    </div>
+
+    <div class="field">
+      <label for="updStt">Số thùng / Ô</label>
+      <input id="updStt" type="text" placeholder="VD: Thùng 10 hoặc 1">
+    </div>
+
+    <div class="field">
+      <label for="updCodes">Mã chỉ</label>
+      <textarea id="updCodes" placeholder="VD: Y3999, D50099 hoặc nhập 1 mã"></textarea>
+      <div class="field-hint">Có thể nhập 1 mã hoặc nhiều mã cách nhau bằng dấu phẩy (,), khoảng trắng hoặc xuống dòng. Nếu Dãy &amp; Số thùng đã có sẵn, mã mới sẽ được gộp thêm vào thùng đó.</div>
+    </div>
+
+    <div class="err-msg" id="updError"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" type="button" onclick="saveNewCodes()">Lưu cập nhật</button>
+      <button class="btn-secondary" type="button" onclick="copyDataJson()">Copy mã DATA</button>
+    </div>
+
+    <div class="update-table-wrap">
+      <h4>Danh sách đã thêm mới trên máy này</h4>
+      <div id="addedListWrap"></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">Đã copy vị trí</div>
 
 <script>
+const UPDATE_PASSWORD = '888999';
+const STORAGE_KEY = 'kimlong_extra_data_v1';
+
 function enterApp() {
   document.getElementById('welcomeBox').style.display = 'none';
   document.getElementById('mainApp').style.display = 'block';
@@ -338,8 +505,8 @@ function showRules() {
   document.getElementById('welcomeBox').style.display = 'flex';
 }
 
-// Dữ liệu trích xuất từ LIST_CHI.xlsm — sheet SEARCH, dòng 13-39
-const DATA = [
+// Dữ liệu gốc trích xuất từ LIST_CHI.xlsm — sheet SEARCH, dòng 13-39
+const BASE_DATA = [
   {day:"DÃY MÁY 7", stt:"Thùng 9", codes:["Y2469","Y3413","T3077","Y2291","Y3022","Y2300","Y3660","Y3624","Y2458","Y3593","T420","Y3410","Y3624","Y3012","Y2414","Y3051","Y3370","Y2173"]},
   {day:"DÃY MÁY 7", stt:"Thùng 8", codes:["Y3601","Y3341","Y3586","Y2885","Y2814","Y2845","Y2760","T420","Y2459","D161"]},
   {day:"DÃY MÁY 7", stt:"Thùng 7", codes:["Y3075","Y2789","Y2803","Y2745","Y3294","D40085","D50087","Y2796","Y2633"]},
@@ -378,15 +545,58 @@ const BAR_BY_DAY = {
   "DÃY THANG": "var(--slate)"
 };
 
-// build flat index: {day, stt, code}
-const INDEX = [];
-DATA.forEach(row => row.codes.forEach(code => INDEX.push({day:row.day, stt:row.stt, code})));
+let DATA = [];
+let INDEX = [];
+
+function loadExtraData(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveExtraData(arr){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+function rebuildDataAndIndex(){
+  DATA = BASE_DATA.map(row => ({ day: row.day, stt: String(row.stt), codes: [...row.codes] }));
+  const extra = loadExtraData();
+
+  extra.forEach(item => {
+    const day = norm(item.day).trim();
+    const stt = String(item.stt).trim();
+    const existing = DATA.find(r => norm(r.day) === day && norm(r.stt) === norm(stt));
+    if(existing){
+      existing.codes.push(...item.codes);
+    } else {
+      DATA.push({ day, stt, codes: [...item.codes] });
+    }
+  });
+
+  INDEX = [];
+  DATA.forEach(row => row.codes.forEach(code => INDEX.push({ day: row.day, stt: row.stt, code })));
+
+  // Cập nhật gợi ý tên Dãy
+  const uniqueDays = [...new Set(DATA.map(r => r.day))];
+  const dl = document.getElementById('daySuggestions');
+  dl.innerHTML = uniqueDays.map(d => `<option value="${d}"></option>`).join('');
+}
 
 const qEl = document.getElementById('q');
 const resultsEl = document.getElementById('results');
 const statusEl = document.getElementById('status');
 const clearBtn = document.getElementById('clearBtn');
 const toastEl = document.getElementById('toast');
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(()=>toastEl.classList.remove('show'), 1600);
+}
 
 function norm(s){ return (s||'').toString().toUpperCase(); }
 
@@ -438,9 +648,7 @@ resultsEl.addEventListener('click', (e) => {
   if(navigator.clipboard){
     navigator.clipboard.writeText(text).catch(()=>{});
   }
-  toastEl.textContent = 'Đã copy: ' + text;
-  toastEl.classList.add('show');
-  setTimeout(()=>toastEl.classList.remove('show'), 1400);
+  showToast('Đã copy: ' + text);
 });
 
 clearBtn.addEventListener('click', () => {
@@ -450,6 +658,125 @@ clearBtn.addEventListener('click', () => {
 });
 
 qEl.addEventListener('input', render);
+
+/* Logic mật khẩu & Update */
+function openPasswordModal(){
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwError').textContent = '';
+  document.getElementById('pwModal').classList.add('show');
+  setTimeout(()=>document.getElementById('pwInput').focus(), 50);
+}
+
+function closePasswordModal(){
+  document.getElementById('pwModal').classList.remove('show');
+}
+
+function checkPassword(){
+  const val = document.getElementById('pwInput').value.trim();
+  if(val === UPDATE_PASSWORD){
+    closePasswordModal();
+    openUpdateModal();
+  } else {
+    document.getElementById('pwError').textContent = 'Sai mật khẩu!';
+    document.getElementById('pwInput').select();
+  }
+}
+
+document.getElementById('pwInput').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') checkPassword();
+});
+
+function openUpdateModal(){
+  document.getElementById('updError').textContent = '';
+  renderAddedList();
+  document.getElementById('updateModal').classList.add('show');
+  setTimeout(()=>document.getElementById('updDay').focus(), 50);
+}
+
+function closeUpdateModal(){
+  document.getElementById('updateModal').classList.remove('show');
+}
+
+function saveNewCodes(){
+  const day = norm(document.getElementById('updDay').value).trim();
+  const stt = document.getElementById('updStt').value.trim();
+  const rawCodes = document.getElementById('updCodes').value.trim();
+  const errEl = document.getElementById('updError');
+
+  if(!day || !stt || !rawCodes){
+    errEl.textContent = 'Vui lòng nhập đầy đủ Dãy, Số thùng và Mã chỉ.';
+    return;
+  }
+
+  const codes = rawCodes
+    .split(/[\s,;]+/)
+    .map(c => norm(c).trim())
+    .filter(Boolean);
+
+  if(codes.length === 0){
+    errEl.textContent = 'Không có mã chỉ hợp lệ.';
+    return;
+  }
+
+  const extra = loadExtraData();
+  const existing = extra.find(item => norm(item.day) === day && norm(item.stt) === norm(stt));
+  if(existing){
+    existing.codes.push(...codes);
+  } else {
+    extra.unshift({ day, stt, codes });
+  }
+
+  saveExtraData(extra);
+  rebuildDataAndIndex();
+  render();
+  renderAddedList();
+
+  document.getElementById('updCodes').value = '';
+  errEl.textContent = '';
+  showToast('Đã lưu ' + codes.length + ' mã mới!');
+}
+
+function renderAddedList(){
+  const wrap = document.getElementById('addedListWrap');
+  const extra = loadExtraData();
+  if(extra.length === 0){
+    wrap.innerHTML = '<div class="field-hint">Chưa có dữ liệu thêm mới nào.</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Dãy</th>
+          <th>Thùng/Ô</th>
+          <th>Mã chỉ</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${extra.map(row => `
+          <tr>
+            <td>${row.day}</td>
+            <td>${row.stt}</td>
+            <td class="code-col">${row.codes.join(', ')}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function copyDataJson(){
+  const text = 'const BASE_DATA = ' + JSON.stringify(DATA, null, 2) + ';';
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>{
+      showToast('Đã copy toàn bộ mã BASE_DATA');
+    }).catch(()=>{
+      showToast('Không thể copy tự động');
+    });
+  }
+}
+
+rebuildDataAndIndex();
 </script>
 
 </body>
